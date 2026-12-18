@@ -22,13 +22,6 @@
     "url": "blog/fsd-wheelchair/"
   },
   {
-    "date": "2026-11-04",
-    "text": "nimbotics.net is up.\n\none robot learns a skill in simulation, saves what worked, and every other robot can pick it up, even ones built completely differently.",
-    "image": "posts/nimbotics.jpg",
-    "alt": "Nimbotics: One robot learns it. Every robot remembers. A robot arm drawn in points of light.",
-    "link": "https://nimbotics.net"
-  },
-  {
     "date": "2026-04-17",
     "text": "helix won bloomberg's most philanthropic hack.\n\npick a cancer type and a protein target and it pulls 14,000 real compounds from chembl, scores them with ml models trained on actual lab experiments, and surfaces the top 10 in seconds. then each candidate gets checked with vqe, a real quantum algorithm, for molecular stability.\n\neverything in it comes from real data. drug discovery doesn't have room for fake precision.",
     "image": "posts/helix.jpg",
@@ -43,7 +36,8 @@
         "name": "Reyan Yousif",
         "linkedin": "https://www.linkedin.com/in/reyanyousif/"
       }
-    ]
+    ],
+    "url": "blog/helix/"
   },
   {
     "date": "2026-05-04",
@@ -64,6 +58,7 @@
         "name": "Bassil Shalaby",
         "linkedin": "https://www.linkedin.com/in/beshalaby/"
       }
-    ]
+    ],
+    "url": "blog/immortal/"
   }
 ]

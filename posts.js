@@ -7,7 +7,8 @@
  *   alt   (optional) short description of the image
  *   link  (optional) URL shown under the post
  *   builtWith (optional) [{ "name": "Full Name", "linkedin": "https://www.linkedin.com/in/..." }]
- *   url   (optional) full blog post (https://... opens in a new tab, or a local path)
+ *   url   (optional) full blog post the row opens (local path, or https://... in a new tab)
+ * A row links to url, falling back to link.
  */
 (() => {
   const feed = document.getElementById('feed');
@@ -33,25 +34,6 @@
       && (p.linkedin === undefined || /^https:\/\/(www\.)?linkedin\.com\//.test(p.linkedin));
   }
 
-  /** "A", "A and B", "A, B, and C" with each name linked to LinkedIn. */
-  function renderBuiltWith(people) {
-    const p = el('p', 'post-built', 'Built with ');
-    people.forEach((person, i) => {
-      if (i > 0) p.append(people.length > 2 ? ', ' : ' ');
-      if (i > 0 && i === people.length - 1) p.append('and ');
-      if (person.linkedin) {
-        const a = el('a', 'post-person', person.name);
-        a.href = person.linkedin;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        p.append(a);
-      } else {
-        p.append(person.name);
-      }
-    });
-    return p;
-  }
-
   /** @param {string} url @returns {boolean} */
   function isExternal(url) {
     return /^https?:\/\//.test(url);
@@ -63,10 +45,9 @@
     return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   }
 
-  /** Splits post text into a one-line title (first paragraph) and the rest. */
-  function splitText(text) {
-    const [first, ...rest] = text.split(/\n\s*\n/);
-    return { title: first.trim().replace(/\.$/, ''), body: rest.join('\n\n').trim() };
+  /** The post's title: its first paragraph, without a trailing period. */
+  function titleOf(text) {
+    return text.split(/\n\s*\n/)[0].trim().replace(/\.$/, '');
   }
 
   function el(tag, className, text) {
@@ -76,61 +57,27 @@
     return node;
   }
 
-  /** One post: a compact row (thumbnail, date, title) that opens to show the full post. */
+  /** One post: a row (date, title) that opens the full post page. */
   function renderPost(post) {
-    const article = el('details', 'post');
-    const { title, body } = splitText(post.text);
+    const target = post.url || post.link;
+    const row = el(target ? 'a' : 'div', 'post');
+    if (target) {
+      row.href = target;
+      if (isExternal(target)) { row.target = '_blank'; row.rel = 'noopener'; }
+    }
 
-    const row = el('summary', 'post-row');
     const time = el('time', 'post-date', formatDate(post.date));
     time.dateTime = post.date;
-    if (post.image) {
-      const thumb = el('img', 'post-thumb');
-      thumb.src = post.image;
-      thumb.alt = '';
-      thumb.loading = 'lazy';
-      row.append(thumb);
-    }
     const heading = el('span', 'post-heading');
-    heading.append(time, el('span', 'post-title', title));
-    const chevron = el('span', 'post-chevron', '+');
-    chevron.setAttribute('aria-hidden', 'true');
-    row.append(heading, chevron);
-    article.append(row);
+    heading.append(time, el('span', 'post-title', titleOf(post.text)));
+    row.append(heading);
 
-    const content = el('div', 'post-body');
-    if (body) content.append(el('p', 'post-text', body));
-    if (post.builtWith && post.builtWith.length) content.append(renderBuiltWith(post.builtWith));
-    if (post.image) {
-      const img = el('img', 'post-image');
-      img.src = post.image;
-      img.alt = post.alt || '';
-      img.loading = 'lazy';
-      content.append(img);
+    if (target) {
+      const arrow = el('span', 'post-arrow', isExternal(target) ? '↗' : '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      row.append(arrow);
     }
-    content.append(renderLinks(post));
-    article.append(content);
-    return article;
-  }
-
-  /** The project link and, when there is one, the full blog post link. */
-  function renderLinks(post) {
-    const links = el('div', 'post-links');
-    if (post.url) {
-      const external = isExternal(post.url);
-      const read = el('a', 'post-read', external ? 'Read the full post ↗' : 'Read the full post →');
-      read.href = post.url;
-      if (external) { read.target = '_blank'; read.rel = 'noopener'; }
-      links.append(read);
-    }
-    if (post.link) {
-      const a = el('a', 'post-link', post.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
-      a.href = post.link;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      links.append(a);
-    }
-    return links;
+    return row;
   }
 
   function showMessage(text) {
