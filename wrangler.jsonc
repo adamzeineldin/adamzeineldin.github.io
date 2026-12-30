@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  // Static site: Cloudflare serves the repo's files directly.
+  // The Worker only handles videos, to add the Range support Safari needs.
+  "name": "azeineld-com",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-05-03",
+  // The DNS records must stay "Proxied" in Cloudflare for this route to apply.
+  "routes": [{ "pattern": "azeineld.com/*", "zone_name": "azeineld.com" }],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4"]
+  }
+}

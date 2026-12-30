@@ -1,0 +1,13 @@
+# Files in the repo that must not be published
+.*
+.git/**
+.claude/**
+.wrangler/**
+CNAME
+wrangler.jsonc
+worker/**
+node_modules
+# Finder/iCloud duplicate copies, e.g. "index 2.html"
+* 2.*
+# Working file, not used by the site
+linkedin-thumbnail.png
